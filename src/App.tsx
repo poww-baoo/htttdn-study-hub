@@ -15,7 +15,6 @@ const AppShell: React.FC = () => {
   const [quizInitialChapter, setQuizInitialChapter] = useState<number | undefined>(undefined);
   const [searchOpen, setSearchOpen] = useState(false);
 
-  // Ctrl+K shortcut for quick search
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -53,7 +52,7 @@ const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
       <Header
         activeSection={section}
         onNavigate={(s) => {
@@ -107,8 +106,8 @@ const AppShell: React.FC = () => {
         onJumpToSection={handleJumpToSection}
       />
 
-      <footer className="no-print mt-12 border-t border-slate-200/80 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-        HTTTDN Study Hub — Xây dựng bám sát Đề cương Ôn tập (Chương 1–6) &amp; Bài tập chuẩn trình bày thi.
+      <footer className="no-print mt-16 border-t border-zinc-200/70 py-6 text-center text-xs text-zinc-400 dark:border-zinc-800/70">
+        HTTTDN Study Hub · Đề cương Chương 1 – 6 &amp; Bài tập chuẩn thi
       </footer>
     </div>
   );
