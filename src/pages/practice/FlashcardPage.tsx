@@ -145,11 +145,11 @@ export const FlashcardPage: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div className="mx-auto max-w-2xl space-y-5">
+        <div className="mx-auto w-full max-w-4xl space-y-5">
           {/* Card Stage */}
           <div
             onClick={() => setFlipped((f) => !f)}
-            className="group relative min-h-[290px] cursor-pointer rounded-3xl border-2 border-slate-200 bg-white p-7 shadow-md transition hover:border-emerald-400 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-600"
+            className="group relative flex min-h-[360px] cursor-pointer flex-col justify-between rounded-3xl border-2 border-slate-200 bg-white p-8 shadow-md transition hover:border-emerald-400 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-600"
           >
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">

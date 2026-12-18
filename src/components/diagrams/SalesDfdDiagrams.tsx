@@ -61,7 +61,7 @@ export const SalesDfdDiagrams: React.FC<{ initialTab?: DiagramLevel }> = ({
 
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-950">
         {tab === 'dfb' && (
-          <svg viewBox="0 0 920 340" className="mx-auto w-full min-w-[720px] max-w-4xl">
+          <svg viewBox="0 0 920 340" className="mx-auto w-full min-w-[720px] max-w-6xl">
             {/* Root */}
             <rect x="355" y="15" width="210" height="44" rx="6" fill="#1d4ed8" />
             <text x="460" y="42" textAnchor="middle" fill="#fff" fontSize="13" fontWeight="700">
@@ -166,7 +166,7 @@ export const SalesDfdDiagrams: React.FC<{ initialTab?: DiagramLevel }> = ({
         )}
 
         {tab === 'context' && (
-          <svg viewBox="0 0 840 340" className="mx-auto w-full min-w-[650px] max-w-4xl">
+          <svg viewBox="0 0 840 340" className="mx-auto w-full min-w-[650px] max-w-6xl">
             <defs>
               <marker id="arrowB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill={boundaryStroke} />
@@ -221,7 +221,7 @@ export const SalesDfdDiagrams: React.FC<{ initialTab?: DiagramLevel }> = ({
         )}
 
         {tab === 'level0' && (
-          <svg viewBox="0 0 920 450" className="mx-auto w-full min-w-[740px] max-w-5xl">
+          <svg viewBox="0 0 920 450" className="mx-auto w-full min-w-[740px] max-w-6xl">
             <defs>
               <marker id="arrowBound0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill={boundaryStroke} />
@@ -339,7 +339,7 @@ export const SalesDfdDiagrams: React.FC<{ initialTab?: DiagramLevel }> = ({
         )}
 
         {tab === 'level1' && (
-          <svg viewBox="0 0 880 390" className="mx-auto w-full min-w-[700px] max-w-4xl">
+          <svg viewBox="0 0 880 390" className="mx-auto w-full min-w-[700px] max-w-6xl">
             <defs>
               <marker id="arrowBound1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill={boundaryStroke} />

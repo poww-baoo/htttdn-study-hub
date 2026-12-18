@@ -53,10 +53,10 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
+    <div className="w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 p-7 text-white shadow-lg sm:p-10 dark:border-slate-800">
-        <div className="relative z-10 max-w-3xl space-y-4">
+        <div className="relative z-10 max-w-4xl space-y-4">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-blue-200 ring-1 ring-white/20">
             <Sparkles className="h-3.5 w-3.5" />
             Bám sát 100% Đề cương Chương 1 – 6 &amp; Bài tập chuẩn trình bày thi

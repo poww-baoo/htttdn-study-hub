@@ -318,7 +318,7 @@ export const QuizPage: React.FC<QuizPageProps> = ({
   const progressPct = Math.round(((currentIdx + 1) / sessionQuestions.length) * 100);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="mx-auto w-full max-w-5xl space-y-5">
       <div className="flex items-center justify-between text-xs">
         <button
           onClick={() => setSessionQuestions(null)}

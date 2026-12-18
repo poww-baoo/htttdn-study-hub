@@ -53,7 +53,7 @@ const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen w-full flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Header
         activeSection={section}
         onNavigate={(s) => {
@@ -63,43 +63,45 @@ const AppShell: React.FC = () => {
         onOpenSearch={() => setSearchOpen(true)}
       />
 
-      {section === 'home' && (
-        <HomePage
-          onGoTheory={handleGoTheory}
-          onGoPractice={handleGoPractice}
-          onNavigate={setSection}
-        />
-      )}
+      <div className="w-full flex-1">
+        {section === 'home' && (
+          <HomePage
+            onGoTheory={handleGoTheory}
+            onGoPractice={handleGoPractice}
+            onNavigate={setSection}
+          />
+        )}
 
-      {section === 'theory' && (
-        <TheoryLayout
-          subView={theoryView}
-          activeChapter={activeChapter}
-          onSelectChapter={(ch) => {
-            setActiveChapter(ch);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onSelectSubView={(v) => {
-            setTheoryView(v);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onGoPractice={handleGoPractice}
-        />
-      )}
+        {section === 'theory' && (
+          <TheoryLayout
+            subView={theoryView}
+            activeChapter={activeChapter}
+            onSelectChapter={(ch) => {
+              setActiveChapter(ch);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onSelectSubView={(v) => {
+              setTheoryView(v);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onGoPractice={handleGoPractice}
+          />
+        )}
 
-      {section === 'practice' && (
-        <PracticeLayout
-          subView={practiceView}
-          initialQuizChapter={quizInitialChapter}
-          onSelectSubView={(v) => {
-            setPracticeView(v);
-            if (v !== 'quiz') setQuizInitialChapter(undefined);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onJumpToTheorySection={handleJumpToSection}
-          onJumpToTheoryChapter={(ch) => handleGoTheory('chapter', ch)}
-        />
-      )}
+        {section === 'practice' && (
+          <PracticeLayout
+            subView={practiceView}
+            initialQuizChapter={quizInitialChapter}
+            onSelectSubView={(v) => {
+              setPracticeView(v);
+              if (v !== 'quiz') setQuizInitialChapter(undefined);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onJumpToTheorySection={handleJumpToSection}
+            onJumpToTheoryChapter={(ch) => handleGoTheory('chapter', ch)}
+          />
+        )}
+      </div>
 
       <SearchModal
         open={searchOpen}
@@ -107,7 +109,7 @@ const AppShell: React.FC = () => {
         onJumpToSection={handleJumpToSection}
       />
 
-      <footer className="no-print mt-12 border-t border-slate-200/80 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      <footer className="no-print mt-10 border-t border-slate-200/80 py-5 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
         HTTTDN Study Hub — Xây dựng bám sát Đề cương Ôn tập (Chương 1–6) &amp; Bài tập chuẩn trình bày thi.
       </footer>
     </div>

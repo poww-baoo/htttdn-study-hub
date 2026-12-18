@@ -37,8 +37,8 @@ export const TheoryLayout: React.FC<TheoryLayoutProps> = ({
   const percent = Math.round((completedTotal / ALL_SECTIONS.length) * 100);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <div className="grid gap-6 lg:grid-cols-[270px_1fr]">
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
+      <div className="grid gap-6 lg:grid-cols-[290px_1fr] xl:grid-cols-[310px_1fr]">
         {/* Sidebar */}
         <aside className="no-print space-y-4 lg:sticky lg:top-20 lg:h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1">
           <div className="rounded-2xl border border-blue-200/80 bg-white p-4 dark:border-blue-900/50 dark:bg-slate-900">

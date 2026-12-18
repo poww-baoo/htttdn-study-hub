@@ -134,7 +134,7 @@ export const DfdDrillPage: React.FC = () => {
               <div className="mb-2 text-center text-xs font-semibold text-violet-600 dark:text-violet-400">
                 👉 Bước 1: Bấm trực tiếp vào MŨI TÊN hoặc ĐỐI TƯỢNG bị sai trên sơ đồ bên dưới
               </div>
-              <svg viewBox="0 0 700 280" className="mx-auto w-full min-w-[580px] max-w-3xl select-none">
+              <svg viewBox="0 0 700 280" className="mx-auto w-full min-w-[580px] max-w-5xl select-none">
                 <defs>
                   <marker id="drillArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />

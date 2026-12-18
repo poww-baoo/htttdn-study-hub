@@ -47,7 +47,7 @@ export const PracticeLayout: React.FC<PracticeLayoutProps> = ({
   ];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+    <div className="w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       {/* Sub-navigation bar dedicated to Practice Section */}
       <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-white p-2.5 shadow-2xs dark:border-emerald-900/50 dark:bg-slate-900">
         <div className="flex flex-wrap items-center gap-1.5">
