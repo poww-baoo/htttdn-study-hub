@@ -1,5 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Clock, Play, RotateCcw } from 'lucide-react';
+import {
+  Award,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Play,
+  RotateCcw,
+  Timer,
+} from 'lucide-react';
 import { QUIZ_QUESTIONS } from '../../data/practice/quizData';
 import { DFD_BUG_SCENARIOS } from '../../data/practice/dfdDrillsData';
 import { generateRandomRiskProblem } from '../../utils/dssGenerator';
@@ -37,13 +45,16 @@ export const MockExamPage: React.FC<MockExamPageProps> = ({
   const [secondsLeft, setSecondsLeft] = useState(45 * 60);
   const [startTimeMs, setStartTimeMs] = useState(0);
 
+  // Exam payload
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [quizAns, setQuizAns] = useState<Record<string, number>>({});
+
   const [dssProblem, setDssProblem] = useState<RiskProblem | null>(null);
   const [dssMaxEmv, setDssMaxEmv] = useState('');
   const [dssMinEol, setDssMinEol] = useState('');
   const [dssEvpi, setDssEvpi] = useState('');
   const [dssBuy, setDssBuy] = useState('');
+
   const [dfdBugs, setDfdBugs] = useState(DFD_BUG_SCENARIOS.slice(0, 2));
   const [dfdAns, setDfdAns] = useState<Record<string, number>>({});
 
@@ -57,14 +68,18 @@ export const MockExamPage: React.FC<MockExamPageProps> = ({
   }, [dssProblem]);
 
   const startExam = () => {
-    setQuestions(samplePerChapter(3));
+    const qList = samplePerChapter(3); // 18 questions across 6 chapters
+    const dss = generateRandomRiskProblem();
+    const bugs = [...DFD_BUG_SCENARIOS].sort(() => Math.random() - 0.5).slice(0, 2);
+
+    setQuestions(qList);
     setQuizAns({});
-    setDssProblem(generateRandomRiskProblem());
+    setDssProblem(dss);
     setDssMaxEmv('');
     setDssMinEol('');
     setDssEvpi('');
     setDssBuy('');
-    setDfdBugs([...DFD_BUG_SCENARIOS].sort(() => Math.random() - 0.5).slice(0, 2));
+    setDfdBugs(bugs);
     setDfdAns({});
     setSecondsLeft(durationMin * 60);
     setStartTimeMs(Date.now());
@@ -91,58 +106,98 @@ export const MockExamPage: React.FC<MockExamPageProps> = ({
     const dfdCorrect = dfdBugs.filter((b) => dfdAns[b.id] === b.correctReasonIndex).length;
     const dfdScore = (dfdCorrect / dfdBugs.length) * 1.5;
 
+    const total10 = Math.round((quizScore + dssPts + dfdScore) * 100) / 100;
+    const elapsedSec = Math.round((Date.now() - startTimeMs) / 1000);
+
     addMockRecord({
       id: `mock-${Date.now()}`,
       date: new Date().toLocaleString('vi-VN'),
-      scoreOutOf10: Math.round((quizScore + dssPts + dfdScore) * 100) / 100,
+      scoreOutOf10: total10,
       quizCorrect,
       quizTotal: questions.length,
       dssScore: dssPts,
       dfdScore,
-      durationSec: Math.round((Date.now() - startTimeMs) / 1000),
+      durationSec: elapsedSec,
     });
   };
 
   useEffect(() => {
     if (!started || submitted) return;
     const timer = setInterval(() => {
-      setSecondsLeft((s) => (s <= 1 ? 0 : s - 1));
+      setSecondsLeft((s) => {
+        if (s <= 1) {
+          clearInterval(timer);
+          return 0;
+        }
+        return s - 1;
+      });
     }, 1000);
     return () => clearInterval(timer);
   }, [started, submitted]);
 
   useEffect(() => {
-    if (started && !submitted && secondsLeft === 0) handleSubmit();
+    if (started && !submitted && secondsLeft === 0) {
+      handleSubmit();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [secondsLeft]);
 
-  const formatTime = (sec: number) =>
-    `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  const formatTime = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
 
+  // ==================== START SCREEN ====================
   if (!started) {
     return (
-      <div className="mx-auto max-w-2xl space-y-6">
+      <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-50">
-            Thi thử tổng hợp bấm giờ
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-rose-100 px-2.5 py-1 text-xs font-bold text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">
+            <Timer className="h-3.5 w-3.5" />
+            THI THỬ TỔNG HỢP BẤM GIỜ (MOCK EXAM)
+          </span>
+          <h1 className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
+            Đề Thi Mô Phỏng Tổng Hợp Chương 1 – Chương 6
           </h1>
-          <p className="mt-1 text-xs text-zinc-500">
-            Đề thang 10 gồm 3 phần: 18 câu trắc nghiệm (6đ) · 1 bài tính toán DSS (2,5đ) · 2 câu DFD (1,5đ).
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            Cấu trúc chấm thang điểm 10 bám sát đề thi cuối kỳ môn Hệ Thống Thông Tin Doanh Nghiệp.
           </p>
         </div>
 
-        <div className="space-y-5 rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-1.5 text-xs">
-              <span className="mr-1 text-zinc-500">Thời gian:</span>
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="grid gap-3 sm:grid-cols-3 text-xs">
+            <div className="rounded-2xl border border-blue-200 bg-blue-50/50 p-4 dark:border-blue-900/50 dark:bg-blue-950/20">
+              <div className="font-bold text-blue-700 dark:text-blue-300">Phần I · 6,0 điểm</div>
+              <p className="mt-1 text-slate-600 dark:text-slate-400">
+                18 câu trắc nghiệm lý thuyết rải đều 6 chương (3 câu mỗi chương).
+              </p>
+            </div>
+            <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+              <div className="font-bold text-indigo-700 dark:text-indigo-300">Phần II · 2,5 điểm</div>
+              <p className="mt-1 text-slate-600 dark:text-slate-400">
+                1 bài tập tự luận tính toán DSS (MaxEMV, MinEOL, EVPI &amp; mua thông tin) sinh số liệu mới.
+              </p>
+            </div>
+            <div className="rounded-2xl border border-violet-200 bg-violet-50/50 p-4 dark:border-violet-900/50 dark:bg-violet-950/20">
+              <div className="font-bold text-violet-700 dark:text-violet-300">Phần III · 1,5 điểm</div>
+              <p className="mt-1 text-slate-600 dark:text-slate-400">
+                2 câu xử lý tình huống &amp; bắt lỗi luật vàng DFD (Chương 5).
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 dark:border-slate-800">
+            <div className="flex items-center gap-2 text-xs">
+              <span className="font-bold text-slate-600 dark:text-slate-300">Thời gian làm bài:</span>
               {[30, 45, 60].map((m) => (
                 <button
                   key={m}
                   onClick={() => setDurationMin(m)}
-                  className={`rounded-lg px-3 py-1.5 font-medium transition ${
+                  className={`rounded-xl px-3.5 py-1.5 font-bold transition ${
                     durationMin === m
-                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                      : 'border border-zinc-200 text-zinc-600 dark:border-zinc-800 dark:text-zinc-300'
+                      ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+                      : 'border border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {m} phút
@@ -152,24 +207,32 @@ export const MockExamPage: React.FC<MockExamPageProps> = ({
 
             <button
               onClick={startExam}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-500"
             >
-              <Play className="h-3.5 w-3.5" />
-              Bắt đầu làm bài
+              <Play className="h-4 w-4" />
+              Bắt đầu tính giờ thi
             </button>
           </div>
         </div>
 
         {state.mockHistory.length > 0 && (
-          <div className="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/60">
-            <div className="text-xs font-semibold text-zinc-500">Lịch sử thi thử</div>
-            <div className="mt-2 divide-y divide-zinc-100 text-xs dark:divide-zinc-800">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+              <Award className="h-4 w-4 text-amber-500" />
+              Lịch sử thi thử
+            </h3>
+            <div className="mt-3 divide-y divide-slate-100 text-xs dark:divide-slate-800">
               {state.mockHistory.map((m) => (
                 <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                  <span className="text-zinc-500">{m.date}</span>
-                  <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
-                    {m.scoreOutOf10.toFixed(2)} / 10
-                  </span>
+                  <span className="text-slate-500">{m.date}</span>
+                  <div className="flex items-center gap-4 font-mono">
+                    <span>Quiz: {m.quizCorrect}/{m.quizTotal}</span>
+                    <span>DSS: {m.dssScore}/2.5</span>
+                    <span>DFD: {m.dfdScore}/1.5</span>
+                    <span className="rounded-lg bg-emerald-100 px-2 py-0.5 font-bold text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">
+                      {m.scoreOutOf10.toFixed(2)} / 10
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -179,6 +242,7 @@ export const MockExamPage: React.FC<MockExamPageProps> = ({
     );
   }
 
+  // Compute live breakdown when submitted
   const quizCorrect = questions.filter((q) => quizAns[q.id] === q.correctIndex).length;
   const quizScore = (quizCorrect / Math.max(1, questions.length)) * 6;
   const emvOk = dssExpected && parseFlexibleNumber(dssMaxEmv) !== null && isCloseEnough(parseFlexibleNumber(dssMaxEmv)!, dssExpected.maxEmv, 0.5);
@@ -191,50 +255,58 @@ export const MockExamPage: React.FC<MockExamPageProps> = ({
   const totalScore = quizScore + dssPts + dfdPts;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      {/* Minimal Sticky Timer Bar */}
-      <div className="sticky top-16 z-30 flex items-center justify-between rounded-xl border border-zinc-200 bg-white/95 px-4 py-2.5 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/95">
-        <div className="flex items-center gap-2.5 text-sm">
-          <Clock className={`h-4 w-4 ${secondsLeft < 300 ? 'text-rose-600' : 'text-zinc-500'}`} />
-          <span className="font-mono font-bold text-zinc-900 dark:text-zinc-50">
+    <div className="space-y-6">
+      {/* Sticky Exam Bar */}
+      <div className="sticky top-18 z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 px-5 py-3 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
+        <div className="flex items-center gap-3">
+          <Clock className={`h-5 w-5 ${secondsLeft < 300 ? 'text-rose-600' : 'text-blue-600'}`} />
+          <span className="font-mono text-lg font-extrabold text-slate-900 dark:text-white">
             {formatTime(secondsLeft)}
           </span>
-          <span className="text-xs text-zinc-400">
-            · Quiz {Object.keys(quizAns).length}/{questions.length}
+          <span className="text-xs text-slate-500">
+            Đã trả lời Quiz: {Object.keys(quizAns).length}/{questions.length}
           </span>
         </div>
 
-        {!submitted ? (
-          <button
-            onClick={handleSubmit}
-            className="rounded-lg bg-zinc-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900"
-          >
-            Nộp bài
-          </button>
-        ) : (
-          <button
-            onClick={startExam}
-            className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-200"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Đề mới
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {!submitted ? (
+            <button
+              onClick={handleSubmit}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              Nộp bài &amp; Chấm điểm
+            </button>
+          ) : (
+            <button
+              onClick={startExam}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Thi đề mới
+            </button>
+          )}
+        </div>
       </div>
 
+      {/* Summary Banner after submission */}
       {submitted && (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
+        <div className="rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-blue-50 p-6 dark:border-emerald-900/50 dark:from-emerald-950/30 dark:to-blue-950/30">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="text-xs uppercase tracking-wider text-zinc-400">Tổng điểm</div>
-              <div className="mt-1 font-mono text-3xl font-bold text-zinc-900 dark:text-zinc-50">
-                {totalScore.toFixed(2)} / 10
+              <div className="text-xs font-bold uppercase text-emerald-700 dark:text-emerald-400">
+                KẾT QUẢ THI THỬ TỔNG HỢP
               </div>
-              <div className="mt-1 text-xs text-zinc-500">
-                Quiz {quizScore.toFixed(2)}/6 · DSS {dssPts.toFixed(2)}/2,5 · DFD {dfdPts.toFixed(2)}/1,5
+              <div className="mt-1 font-mono text-4xl font-extrabold text-slate-900 dark:text-white">
+                {totalScore.toFixed(2)} / 10,0
+              </div>
+              <div className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                Phần I Trắc nghiệm: <strong>{quizScore.toFixed(2)}/6,0</strong> ({quizCorrect}/{questions.length}) · Phần II DSS: <strong>{dssPts.toFixed(2)}/2,5</strong> · Phần III DFD: <strong>{dfdPts.toFixed(2)}/1,5</strong>
               </div>
             </div>
-            <div className="flex flex-wrap gap-1.5">
+
+            {/* Per-chapter accuracy */}
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {[1, 2, 3, 4, 5, 6].map((ch) => {
                 const chQs = questions.filter((q) => q.chapter === ch);
                 const ok = chQs.filter((q) => quizAns[q.id] === q.correctIndex).length;
@@ -243,43 +315,52 @@ export const MockExamPage: React.FC<MockExamPageProps> = ({
                   <button
                     key={ch}
                     onClick={() => onJumpToTheoryChapter(ch)}
-                    className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs ${
+                    title="Nhấn để ôn lại lý thuyết chương này"
+                    className={`rounded-xl border p-2 text-center text-xs transition hover:scale-105 ${
                       weak
-                        ? 'border-rose-300 text-rose-600 dark:border-rose-900 dark:text-rose-400'
-                        : 'border-emerald-300 text-emerald-700 dark:border-emerald-900 dark:text-emerald-400'
+                        ? 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300'
+                        : 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300'
                     }`}
                   >
-                    Ch.{ch}: {ok}/{chQs.length}
+                    <div className="font-bold">Ch.{ch}</div>
+                    <div className="font-mono text-[11px]">{ok}/{chQs.length}</div>
                   </button>
                 );
               })}
             </div>
           </div>
+          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-500">
+            <BookOpen className="h-3.5 w-3.5" />
+            Mẹo: Nhấn vào ô Chương màu đỏ ở trên để mở lại đúng phần lý thuyết cần ôn bù.
+          </div>
         </div>
       )}
 
-      {/* Part 1 */}
-      <section className="space-y-3">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-500">
-          Phần I · 18 câu Trắc nghiệm (6,0 điểm)
+      {/* PART 1: 18 QUIZ QUESTIONS */}
+      <section className="space-y-4">
+        <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
+          Phần I. Trắc nghiệm Lý thuyết (18 câu — 6,0 điểm)
         </h2>
         {questions.map((q, idx) => (
           <div
             key={q.id}
-            className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/60"
+            className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
           >
-            <div className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-              <strong>Câu {idx + 1}</strong> <span className="text-xs text-zinc-400">(Ch.{q.chapter})</span>: {q.question}
+            <div className="text-sm font-bold text-slate-900 dark:text-white">
+              Câu {idx + 1} <span className="text-xs font-normal text-blue-600">(Chương {q.chapter})</span>: {q.question}
             </div>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {q.options.map((opt, oi) => {
                 const selected = quizAns[q.id] === oi;
                 let cls = selected
-                  ? 'border-zinc-900 bg-zinc-100 font-medium dark:border-zinc-100 dark:bg-zinc-800'
-                  : 'border-zinc-200 hover:border-zinc-400 dark:border-zinc-800';
+                  ? 'border-blue-600 bg-blue-50 font-semibold text-blue-900 dark:bg-blue-950/50 dark:text-blue-200'
+                  : 'border-slate-200 hover:border-blue-300 dark:border-slate-700';
                 if (submitted) {
-                  if (oi === q.correctIndex) cls = 'border-emerald-500 bg-emerald-50/70 font-semibold dark:bg-emerald-950/40';
-                  else if (selected) cls = 'border-rose-400 bg-rose-50/70 dark:bg-rose-950/40';
+                  if (oi === q.correctIndex) {
+                    cls = 'border-emerald-500 bg-emerald-50 font-bold text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200';
+                  } else if (selected) {
+                    cls = 'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200';
+                  }
                 }
                 return (
                   <button
@@ -288,47 +369,55 @@ export const MockExamPage: React.FC<MockExamPageProps> = ({
                     onClick={() => setQuizAns((p) => ({ ...p, [q.id]: oi }))}
                     className={`rounded-xl border px-3 py-2 text-left text-xs transition ${cls}`}
                   >
-                    {String.fromCharCode(65 + oi)}. {opt}
+                    <strong>{String.fromCharCode(65 + oi)}.</strong> {opt}
                   </button>
                 );
               })}
             </div>
-            {submitted && <p className="mt-2 text-xs text-zinc-500">{q.explanation}</p>}
+            {submitted && (
+              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                <strong>Giải thích:</strong> {q.explanation}
+              </p>
+            )}
           </div>
         ))}
       </section>
 
-      {/* Part 2 */}
+      {/* PART 2: DSS RISK PROBLEM */}
       {dssProblem && dssExpected && (
-        <section className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/60">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-500">
-            Phần II · Tính toán DSS (2,5 điểm)
+        <section className="space-y-4 rounded-2xl border border-indigo-200 bg-white p-5 dark:border-indigo-900/50 dark:bg-slate-900">
+          <h2 className="text-lg font-extrabold text-indigo-700 dark:text-indigo-400">
+            Phần II. Bài tập tính toán DSS (2,5 điểm)
           </h2>
-          <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{dssProblem.scenario}</p>
+          <p className="text-sm text-slate-700 dark:text-slate-300">{dssProblem.scenario}</p>
 
-          <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
-            <table className="w-full text-xs">
-              <thead className="bg-zinc-50 text-zinc-500 dark:bg-zinc-950/60">
-                <tr>
-                  <th className="px-3 py-2 text-left">Phương án</th>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-slate-100 dark:bg-slate-800">
+                  <th className="border border-slate-200 px-3 py-2 text-left dark:border-slate-700">Phương án</th>
                   {dssProblem.states.map((st, j) => (
-                    <th key={j} className="px-3 py-2 text-right">{st}</th>
+                    <th key={j} className="border border-slate-200 px-3 py-2 text-right dark:border-slate-700">{st}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200/80 font-mono dark:divide-zinc-800">
+              <tbody className="font-mono">
                 {dssProblem.alternatives.map((alt, i) => (
                   <tr key={i}>
-                    <td className="px-3 py-2 font-sans">{alt}</td>
+                    <td className="border border-slate-200 px-3 py-2 font-sans font-medium dark:border-slate-700">{alt}</td>
                     {dssProblem.payoffs[i].map((v, j) => (
-                      <td key={j} className="px-3 py-2 text-right">{formatVnNumber(v)}</td>
+                      <td key={j} className="border border-slate-200 px-3 py-2 text-right dark:border-slate-700">
+                        {formatVnNumber(v)}
+                      </td>
                     ))}
                   </tr>
                 ))}
-                <tr className="bg-zinc-50 font-semibold dark:bg-zinc-950/60">
-                  <td className="px-3 py-2 font-sans">Xác suất P(S<sub>j</sub>)</td>
+                <tr className="bg-slate-50 font-bold dark:bg-slate-800/60">
+                  <td className="border border-slate-200 px-3 py-2 font-sans dark:border-slate-700">Xác suất P(S<sub>j</sub>)</td>
                   {dssProblem.probabilities.map((p, j) => (
-                    <td key={j} className="px-3 py-2 text-right">{formatVnNumber(p)}</td>
+                    <td key={j} className="border border-slate-200 px-3 py-2 text-right dark:border-slate-700">
+                      {formatVnNumber(p)}
+                    </td>
                   ))}
                 </tr>
               </tbody>
@@ -337,51 +426,101 @@ export const MockExamPage: React.FC<MockExamPageProps> = ({
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
             <div>
-              <label className="text-zinc-500">MaxEMV ({dssProblem.unit})</label>
-              <input disabled={submitted} value={dssMaxEmv} onChange={(e) => setDssMaxEmv(e.target.value)} className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 font-mono dark:border-zinc-700 dark:bg-zinc-950" />
-              {submitted && <div className={`mt-1 font-mono ${emvOk ? 'text-emerald-600' : 'text-rose-600'}`}>Đáp án: {formatVnNumber(dssExpected.maxEmv)}</div>}
+              <label className="font-bold">MaxEMV ({dssProblem.unit})</label>
+              <input
+                disabled={submitted}
+                value={dssMaxEmv}
+                onChange={(e) => setDssMaxEmv(e.target.value)}
+                placeholder="Nhập số..."
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono dark:border-slate-700 dark:bg-slate-950"
+              />
+              {submitted && (
+                <div className={`mt-1 font-mono font-bold ${emvOk ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  Đáp án: {formatVnNumber(dssExpected.maxEmv)} ({dssProblem.alternatives[dssExpected.bestEmvIndex]})
+                </div>
+              )}
             </div>
+
             <div>
-              <label className="text-zinc-500">MinEOL ({dssProblem.unit})</label>
-              <input disabled={submitted} value={dssMinEol} onChange={(e) => setDssMinEol(e.target.value)} className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 font-mono dark:border-zinc-700 dark:bg-zinc-950" />
-              {submitted && <div className={`mt-1 font-mono ${eolOk ? 'text-emerald-600' : 'text-rose-600'}`}>Đáp án: {formatVnNumber(dssExpected.minEol)}</div>}
+              <label className="font-bold">MinEOL ({dssProblem.unit})</label>
+              <input
+                disabled={submitted}
+                value={dssMinEol}
+                onChange={(e) => setDssMinEol(e.target.value)}
+                placeholder="Nhập số..."
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono dark:border-slate-700 dark:bg-slate-950"
+              />
+              {submitted && (
+                <div className={`mt-1 font-mono font-bold ${eolOk ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  Đáp án: {formatVnNumber(dssExpected.minEol)}
+                </div>
+              )}
             </div>
+
             <div>
-              <label className="text-zinc-500">EVPI ({dssProblem.unit})</label>
-              <input disabled={submitted} value={dssEvpi} onChange={(e) => setDssEvpi(e.target.value)} className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 font-mono dark:border-zinc-700 dark:bg-zinc-950" />
-              {submitted && <div className={`mt-1 font-mono ${evpiOk ? 'text-emerald-600' : 'text-rose-600'}`}>Đáp án: {formatVnNumber(dssExpected.evpi)}</div>}
+              <label className="font-bold">EVPI ({dssProblem.unit})</label>
+              <input
+                disabled={submitted}
+                value={dssEvpi}
+                onChange={(e) => setDssEvpi(e.target.value)}
+                placeholder="Nhập số..."
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono dark:border-slate-700 dark:bg-slate-950"
+              />
+              {submitted && (
+                <div className={`mt-1 font-mono font-bold ${evpiOk ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  Đáp án: {formatVnNumber(dssExpected.evpi)}
+                </div>
+              )}
             </div>
+
             <div>
-              <label className="text-zinc-500">Mua TT giá {formatVnNumber(dssProblem.infoPrice ?? 0)}?</label>
-              <select disabled={submitted} value={dssBuy} onChange={(e) => setDssBuy(e.target.value)} className="mt-1 w-full rounded-lg border border-zinc-200 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-950">
+              <label className="font-bold">Mua TT giá {formatVnNumber(dssProblem.infoPrice ?? 0)}?</label>
+              <select
+                disabled={submitted}
+                value={dssBuy}
+                onChange={(e) => setDssBuy(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 dark:border-slate-700 dark:bg-slate-950"
+              >
                 <option value="">-- Chọn --</option>
-                <option value="buy">Nên mua</option>
-                <option value="nobuy">Không nên mua</option>
+                <option value="buy">Nên mua (≤ EVPI)</option>
+                <option value="nobuy">Không nên mua (Đắt)</option>
               </select>
-              {submitted && <div className={`mt-1 ${buyOk ? 'text-emerald-600' : 'text-rose-600'}`}>{dssExpected.shouldBuyInfo ? 'Nên mua' : 'Không nên mua'}</div>}
+              {submitted && (
+                <div className={`mt-1 font-bold ${buyOk ? 'text-emerald-600' : 'text-rose-600'}`}>
+                  Đúng: {dssExpected.shouldBuyInfo ? 'Nên mua' : 'Không nên mua'}
+                </div>
+              )}
             </div>
           </div>
         </section>
       )}
 
-      {/* Part 3 */}
-      <section className="space-y-3">
-        <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-500">
-          Phần III · Luật vàng DFD (1,5 điểm)
+      {/* PART 3: DFD RULE CHECKS */}
+      <section className="space-y-4">
+        <h2 className="text-lg font-extrabold text-violet-700 dark:text-violet-400">
+          Phần III. Kiểm tra Luật vàng &amp; Phân tích DFD (2 câu — 1,5 điểm)
         </h2>
         {dfdBugs.map((bug, i) => (
-          <div key={bug.id} className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/60">
-            <div className="text-xs text-zinc-400">{bug.title}</div>
-            <p className="mt-1 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+          <div
+            key={bug.id}
+            className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="text-xs font-bold text-violet-600">{bug.title} ({bug.level})</div>
+            <p className="mt-1 text-sm font-bold text-slate-900 dark:text-white">
               Câu DFD {i + 1}: {bug.question}
             </p>
-            <div className="mt-3 space-y-1.5">
+            <div className="mt-3 space-y-2">
               {bug.reasonOptions.map((opt, oi) => {
                 const selected = dfdAns[bug.id] === oi;
-                let cls = selected ? 'border-zinc-900 bg-zinc-100 font-medium dark:border-zinc-100 dark:bg-zinc-800' : 'border-zinc-200 dark:border-zinc-800';
+                let cls = selected
+                  ? 'border-violet-600 bg-violet-50 font-semibold text-violet-900 dark:bg-violet-950/50 dark:text-violet-200'
+                  : 'border-slate-200 hover:border-violet-300 dark:border-slate-700';
                 if (submitted) {
-                  if (oi === bug.correctReasonIndex) cls = 'border-emerald-500 bg-emerald-50/70 font-semibold dark:bg-emerald-950/40';
-                  else if (selected) cls = 'border-rose-400 bg-rose-50/70 dark:bg-rose-950/40';
+                  if (oi === bug.correctReasonIndex) {
+                    cls = 'border-emerald-500 bg-emerald-50 font-bold text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200';
+                  } else if (selected) {
+                    cls = 'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200';
+                  }
                 }
                 return (
                   <button
@@ -390,12 +529,16 @@ export const MockExamPage: React.FC<MockExamPageProps> = ({
                     onClick={() => setDfdAns((p) => ({ ...p, [bug.id]: oi }))}
                     className={`block w-full rounded-xl border px-3 py-2 text-left text-xs transition ${cls}`}
                   >
-                    {String.fromCharCode(65 + oi)}. {opt}
+                    <strong>{String.fromCharCode(65 + oi)}.</strong> {opt}
                   </button>
                 );
               })}
             </div>
-            {submitted && <p className="mt-2 text-xs text-zinc-500">{bug.explanation}</p>}
+            {submitted && (
+              <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                <strong>Giải thích:</strong> {bug.explanation}
+              </p>
+            )}
           </div>
         ))}
       </section>
@@ -404,9 +547,10 @@ export const MockExamPage: React.FC<MockExamPageProps> = ({
         <div className="flex justify-center pt-2">
           <button
             onClick={handleSubmit}
-            className="rounded-xl bg-zinc-900 px-7 py-3 text-sm font-semibold text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900"
+            className="inline-flex items-center gap-2 rounded-2xl bg-emerald-600 px-8 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-500"
           >
-            Nộp bài &amp; Chấm điểm
+            <CheckCircle2 className="h-5 w-5" />
+            Hoàn thành &amp; Nộp bài thi
           </button>
         </div>
       )}
