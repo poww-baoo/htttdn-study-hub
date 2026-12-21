@@ -115,7 +115,7 @@ export const CheatSheetView: React.FC = () => {
 
         <div className="rounded-2xl border border-emerald-200 bg-white p-5 dark:border-emerald-900/50 dark:bg-slate-900">
           <h2 className="text-base font-bold text-emerald-700 dark:text-emerald-400">
-            3. Con số &amp; Bảng liên kết hay hỏi trắc nghiệm
+            3. Con số &amp; Ý trọng tâm hay ra đề tự luận
           </h2>
           <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
             <li>• <strong>Dự án HTTT (Ch.1)</strong>: Hoàn thành <strong>16%</strong> · Chậm <strong>53%</strong> · Hủy <strong>31%</strong>.</li>

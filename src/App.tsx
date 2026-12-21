@@ -12,7 +12,7 @@ const AppShell: React.FC = () => {
   const [theoryView, setTheoryView] = useState<TheorySubView>('chapter');
   const [activeChapter, setActiveChapter] = useState<number>(1);
   const [practiceView, setPracticeView] = useState<PracticeSubView>('hub');
-  const [quizInitialChapter, setQuizInitialChapter] = useState<number | undefined>(undefined);
+  const [essayInitialChapter, setEssayInitialChapter] = useState<number | undefined>(undefined);
   const [searchOpen, setSearchOpen] = useState(false);
 
   // Ctrl+K shortcut for quick search
@@ -38,7 +38,7 @@ const AppShell: React.FC = () => {
   const handleGoPractice = (subView: PracticeSubView = 'hub', chapterFilter?: number) => {
     setSection('practice');
     setPracticeView(subView);
-    setQuizInitialChapter(chapterFilter);
+    setEssayInitialChapter(chapterFilter);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -91,10 +91,10 @@ const AppShell: React.FC = () => {
         {section === 'practice' && (
           <PracticeLayout
             subView={practiceView}
-            initialQuizChapter={quizInitialChapter}
+            initialEssayChapter={essayInitialChapter}
             onSelectSubView={(v) => {
               setPracticeView(v);
-              if (v !== 'quiz') setQuizInitialChapter(undefined);
+              if (v !== 'essay') setEssayInitialChapter(undefined);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onJumpToTheorySection={handleJumpToSection}

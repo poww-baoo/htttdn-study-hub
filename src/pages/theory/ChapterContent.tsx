@@ -841,7 +841,7 @@ export const ChapterContent: React.FC<{ chapterId: number }> = ({ chapterId }) =
         <div>
           <h3 className="mb-2 flex items-center gap-1.5 font-bold text-slate-900 dark:text-white">
             <Layers className="h-4 w-4 text-rose-600" />
-            11 hồ sơ dữ liệu thu thập (rất hay hỏi trắc nghiệm!)
+            11 hồ sơ dữ liệu thu thập (rất hay ra đề tự luận!)
           </h3>
           <div className="flex flex-wrap gap-2">
             {[

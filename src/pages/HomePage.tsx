@@ -4,9 +4,9 @@ import {
   Award,
   BookOpen,
   Calculator,
-  CheckCircle2,
   ClipboardCheck,
   Download,
+  FileEdit,
   FileSpreadsheet,
   GitBranch,
   Layers,
@@ -18,7 +18,7 @@ import { PracticeSubView, TheorySubView, TopSection } from '../types';
 import { useProgress } from '../context/ProgressContext';
 import { ALL_SECTIONS, CHAPTERS_META } from '../data/theory/chaptersMeta';
 import { FLASHCARDS_DATA } from '../data/practice/flashcardsData';
-import { QUIZ_QUESTIONS } from '../data/practice/quizData';
+import { ESSAY_QUESTIONS } from '../data/practice/essayData';
 
 interface HomePageProps {
   onGoTheory: (subView?: TheorySubView, chapter?: number) => void;
@@ -66,7 +66,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </h1>
           <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
             Ứng dụng tách biệt hoàn toàn <strong className="text-white">Phân khu Học Lý Thuyết</strong> (hệ thống kiến thức, công thức, sơ đồ BFD/DFD, 4 bài giải mẫu 6 bước) và{' '}
-            <strong className="text-white">Phân khu Ôn Tập &amp; Luyện Thi</strong> (Flashcards, Trắc nghiệm, Phòng luyện tính toán DSS tương tác, Bắt lỗi DFD, Thi thử bấm giờ).
+            <strong className="text-white">Phân khu Ôn Tập &amp; Luyện Thi Tự Luận</strong> (Flashcards, Luyện viết Tự luận chấm ý, Phòng luyện tính toán DSS tương tác, Bắt lỗi DFD, Thi thử tự luận bấm giờ).
           </p>
 
           <div className="flex flex-wrap gap-3 pt-2">
@@ -178,16 +178,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                 PHÂN KHU 2 · ÔN TẬP &amp; LUYỆN THI
               </div>
               <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                {QUIZ_QUESTIONS.length} câu hỏi · {FLASHCARDS_DATA.length} thẻ
+                {ESSAY_QUESTIONS.length} câu tự luận · {FLASHCARDS_DATA.length} thẻ
               </span>
             </div>
 
             <div>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                5 Chế độ Thực hành &amp; Tự kiểm tra
+                5 Chế độ Ôn tập &amp; Luyện Thi Tự Luận
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Hồi tưởng chủ động với Flashcard, làm Quiz có giải thích, tự điền bảng tính DSS chấm từng ô, bắt lỗi sai DFD và thi thử bấm giờ.
+                Hồi tưởng chủ động với Flashcard, luyện viết Tự luận chấm ý chuẩn thi, tự điền bảng tính DSS chấm từng ô, bắt lỗi DFD và thi thử tự luận bấm giờ.
               </p>
             </div>
 
@@ -208,16 +208,16 @@ export const HomePage: React.FC<HomePageProps> = ({
               </button>
 
               <button
-                onClick={() => onGoPractice('quiz')}
+                onClick={() => onGoPractice('essay')}
                 className="flex items-start gap-3 rounded-xl border border-slate-200 p-3 text-left transition hover:border-emerald-400 hover:bg-emerald-50/50 dark:border-slate-800 dark:hover:border-emerald-600 dark:hover:bg-slate-800/70"
               >
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-teal-600" />
+                <FileEdit className="mt-0.5 h-5 w-5 shrink-0 text-teal-600" />
                 <div>
                   <div className="text-xs font-bold text-slate-900 dark:text-white">
-                    Trắc nghiệm ({QUIZ_QUESTIONS.length} câu)
+                    Luyện Tự Luận ({state.essayMasteredIds.length}/{ESSAY_QUESTIONS.length} thuộc)
                   </div>
                   <div className="mt-0.5 text-[11px] text-slate-500">
-                    Theo chương, tổng hợp &amp; ôn lại {state.wrongQuizIds.length} câu sai
+                    Tự gõ bài, quét từ khóa &amp; chấm ý ({state.essayReviewIds.length} câu cần ôn)
                   </div>
                 </div>
               </button>
@@ -300,9 +300,9 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
             </div>
             <div>
-              <div className="text-xs text-slate-500">Câu cần ôn lại</div>
+              <div className="text-xs text-slate-500">Câu tự luận cần ôn lại</div>
               <div className="text-lg font-bold text-amber-600 dark:text-amber-400">
-                {state.wrongQuizIds.length} câu
+                {state.essayReviewIds.length} câu
               </div>
             </div>
           </div>

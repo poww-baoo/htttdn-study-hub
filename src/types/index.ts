@@ -2,18 +2,25 @@ export type TopSection = 'home' | 'theory' | 'practice';
 
 export type TheorySubView = 'chapter' | 'cheatsheet' | 'models';
 
-export type PracticeSubView = 'hub' | 'flashcards' | 'quiz' | 'dss' | 'dfd' | 'mock';
+export type PracticeSubView = 'hub' | 'flashcards' | 'essay' | 'dss' | 'dfd' | 'mock';
 
 export type FlashcardRating = 'hard' | 'medium' | 'easy';
 
-export interface QuizQuestion {
+export interface EssayRubricItem {
+  id: string;
+  label: string;
+  keywords: string[];
+}
+
+export interface EssayQuestion {
   id: string;
   chapter: number;
   sectionId: string;
-  question: string;
-  options: string[];
-  correctIndex: number;
-  explanation: string;
+  title: string;
+  prompt: string;
+  hint?: string;
+  modelAnswer: string[]; // bullet points formatted for exam writing
+  rubric: EssayRubricItem[];
 }
 
 export interface FlashcardItem {
@@ -25,11 +32,11 @@ export interface FlashcardItem {
   hint?: string;
 }
 
-export interface QuizRecord {
+export interface EssayRecord {
   id: string;
   date: string;
   mode: string;
-  score: number;
+  mastered: number;
   total: number;
   chapters: number[];
 }
@@ -38,8 +45,7 @@ export interface MockExamRecord {
   id: string;
   date: string;
   scoreOutOf10: number;
-  quizCorrect: number;
-  quizTotal: number;
+  essayScore: number;
   dssScore: number;
   dfdScore: number;
   durationSec: number;
@@ -48,8 +54,9 @@ export interface MockExamRecord {
 export interface ProgressState {
   completedSections: string[];
   flashcardRatings: Record<string, FlashcardRating>;
-  wrongQuizIds: string[];
-  quizHistory: QuizRecord[];
+  essayMasteredIds: string[];
+  essayReviewIds: string[];
+  essayHistory: EssayRecord[];
   dssCompletedIds: string[];
   dfdCompletedIds: string[];
   mockHistory: MockExamRecord[];
@@ -66,7 +73,7 @@ export interface RiskProblem {
   alternatives: string[];
   states: string[];
   probabilities: number[];
-  payoffs: number[][]; // [altIndex][stateIndex]
+  payoffs: number[][];
   infoPrice?: number;
   infoPrompt?: string;
 }
@@ -92,8 +99,8 @@ export interface MfepCriterion {
   requirement?: number;
   unit?: string;
   weight: number;
-  rawValues?: number[]; // for quantitative
-  feValues: number[]; // expected normalized 0 < FE <= 1
+  rawValues?: number[];
+  feValues: number[];
 }
 
 export interface MfepProblem {
@@ -107,8 +114,8 @@ export interface MfepProblem {
 }
 
 export interface MfepCalculationResult {
-  feMatrix: number[][]; // [criterionIndex][altIndex]
-  twe: number[]; // [altIndex]
+  feMatrix: number[][];
+  twe: number[];
   bestIndex: number;
   maxTwe: number;
   totalWeight: number;

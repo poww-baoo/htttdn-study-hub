@@ -1,18 +1,19 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
+  EssayRecord,
   FlashcardRating,
   MockExamRecord,
   ProgressState,
-  QuizRecord,
 } from '../types';
 
-const STORAGE_KEY = 'htttdn_study_progress_v1';
+const STORAGE_KEY = 'htttdn_study_progress_v2';
 
 const defaultState: ProgressState = {
   completedSections: [],
   flashcardRatings: {},
-  wrongQuizIds: [],
-  quizHistory: [],
+  essayMasteredIds: [],
+  essayReviewIds: [],
+  essayHistory: [],
   dssCompletedIds: [],
   dfdCompletedIds: [],
   mockHistory: [],
@@ -23,9 +24,8 @@ interface ProgressContextValue {
   state: ProgressState;
   toggleSectionComplete: (sectionId: string) => void;
   setFlashcardRating: (cardId: string, rating: FlashcardRating) => void;
-  recordWrongQuiz: (questionId: string) => void;
-  removeWrongQuiz: (questionId: string) => void;
-  addQuizRecord: (record: QuizRecord) => void;
+  markEssayStatus: (questionId: string, status: 'mastered' | 'review') => void;
+  addEssayRecord: (record: EssayRecord) => void;
   markDssComplete: (problemId: string) => void;
   markDfdComplete: (drillId: string) => void;
   addMockRecord: (record: MockExamRecord) => void;
@@ -39,12 +39,18 @@ const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 function loadState(): ProgressState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('htttdn_study_progress_v1');
     if (!raw) return defaultState;
     const parsed = JSON.parse(raw);
     return {
       ...defaultState,
       ...parsed,
+      essayMasteredIds: Array.isArray(parsed.essayMasteredIds) ? parsed.essayMasteredIds : [],
+      essayReviewIds: Array.isArray(parsed.essayReviewIds) ? parsed.essayReviewIds : [],
+      essayHistory: Array.isArray(parsed.essayHistory) ? parsed.essayHistory : [],
+      mockHistory: Array.isArray(parsed.mockHistory)
+        ? parsed.mockHistory.filter((m: Record<string, unknown>) => typeof m.essayScore === 'number')
+        : [],
     };
   } catch {
     return defaultState;
@@ -93,27 +99,24 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }));
   };
 
-  const recordWrongQuiz = (questionId: string) => {
+  const markEssayStatus = (questionId: string, status: 'mastered' | 'review') => {
     setState((prev) => {
-      if (prev.wrongQuizIds.includes(questionId)) return prev;
+      const nextMastered = prev.essayMasteredIds.filter((id) => id !== questionId);
+      const nextReview = prev.essayReviewIds.filter((id) => id !== questionId);
+      if (status === 'mastered') nextMastered.push(questionId);
+      else nextReview.push(questionId);
       return {
         ...prev,
-        wrongQuizIds: [...prev.wrongQuizIds, questionId],
+        essayMasteredIds: nextMastered,
+        essayReviewIds: nextReview,
       };
     });
   };
 
-  const removeWrongQuiz = (questionId: string) => {
+  const addEssayRecord = (record: EssayRecord) => {
     setState((prev) => ({
       ...prev,
-      wrongQuizIds: prev.wrongQuizIds.filter((id) => id !== questionId),
-    }));
-  };
-
-  const addQuizRecord = (record: QuizRecord) => {
-    setState((prev) => ({
-      ...prev,
-      quizHistory: [record, ...prev.quizHistory].slice(0, 30),
+      essayHistory: [record, ...prev.essayHistory].slice(0, 30),
     }));
   };
 
@@ -180,9 +183,8 @@ export const ProgressProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         state,
         toggleSectionComplete,
         setFlashcardRating,
-        recordWrongQuiz,
-        removeWrongQuiz,
-        addQuizRecord,
+        markEssayStatus,
+        addEssayRecord,
         markDssComplete,
         markDfdComplete,
         addMockRecord,

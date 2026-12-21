@@ -138,7 +138,7 @@ export const TheoryLayout: React.FC<TheoryLayoutProps> = ({
             <button
               onClick={() =>
                 onGoPractice(
-                  subView === 'chapter' ? 'quiz' : 'hub',
+                  subView === 'chapter' ? 'essay' : 'hub',
                   subView === 'chapter' ? activeChapter : undefined
                 )
               }
@@ -146,7 +146,7 @@ export const TheoryLayout: React.FC<TheoryLayoutProps> = ({
             >
               <ClipboardCheck className="h-3.5 w-3.5" />
               {subView === 'chapter'
-                ? `Làm trắc nghiệm Chương ${activeChapter}`
+                ? `Luyện tự luận Chương ${activeChapter}`
                 : 'Sang Phân khu Ôn Tập'}
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -195,11 +195,11 @@ export const TheoryLayout: React.FC<TheoryLayoutProps> = ({
                 </button>
 
                 <button
-                  onClick={() => onGoPractice('quiz', activeChapter)}
+                  onClick={() => onGoPractice('essay', activeChapter)}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500"
                 >
                   <ClipboardCheck className="h-4 w-4" />
-                  Ôn tập Chương {activeChapter} ngay
+                  Luyện tự luận Chương {activeChapter} ngay
                 </button>
 
                 <button

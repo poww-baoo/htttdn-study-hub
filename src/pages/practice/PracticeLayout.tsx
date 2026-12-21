@@ -2,8 +2,8 @@ import React from 'react';
 import {
   ArrowRight,
   Calculator,
-  CheckCircle2,
   ClipboardCheck,
+  FileEdit,
   GitBranch,
   Layers,
   LayoutGrid,
@@ -12,16 +12,16 @@ import {
 import { PracticeSubView } from '../../types';
 import { useProgress } from '../../context/ProgressContext';
 import { FLASHCARDS_DATA } from '../../data/practice/flashcardsData';
-import { QUIZ_QUESTIONS } from '../../data/practice/quizData';
+import { ESSAY_QUESTIONS } from '../../data/practice/essayData';
 import { FlashcardPage } from './FlashcardPage';
-import { QuizPage } from './QuizPage';
+import { EssayPage } from './EssayPage';
 import { DssLabPage } from './DssLabPage';
 import { DfdDrillPage } from './DfdDrillPage';
 import { MockExamPage } from './MockExamPage';
 
 interface PracticeLayoutProps {
   subView: PracticeSubView;
-  initialQuizChapter?: number;
+  initialEssayChapter?: number;
   onSelectSubView: (view: PracticeSubView) => void;
   onJumpToTheorySection: (chapter: number, sectionId: string) => void;
   onJumpToTheoryChapter: (chapter: number) => void;
@@ -29,7 +29,7 @@ interface PracticeLayoutProps {
 
 export const PracticeLayout: React.FC<PracticeLayoutProps> = ({
   subView,
-  initialQuizChapter,
+  initialEssayChapter,
   onSelectSubView,
   onJumpToTheorySection,
   onJumpToTheoryChapter,
@@ -40,10 +40,10 @@ export const PracticeLayout: React.FC<PracticeLayoutProps> = ({
   const navItems: Array<{ id: PracticeSubView; label: string; icon: React.ReactNode }> = [
     { id: 'hub', label: 'Sảnh Ôn Tập', icon: <LayoutGrid className="h-4 w-4" /> },
     { id: 'flashcards', label: 'Flashcards', icon: <Layers className="h-4 w-4" /> },
-    { id: 'quiz', label: 'Trắc nghiệm', icon: <CheckCircle2 className="h-4 w-4" /> },
+    { id: 'essay', label: 'Tự luận Lý thuyết', icon: <FileEdit className="h-4 w-4" /> },
     { id: 'dss', label: 'Luyện DSS', icon: <Calculator className="h-4 w-4" /> },
     { id: 'dfd', label: 'Luyện DFD', icon: <GitBranch className="h-4 w-4" /> },
-    { id: 'mock', label: 'Thi thử', icon: <Timer className="h-4 w-4" /> },
+    { id: 'mock', label: 'Thi thử Tự luận', icon: <Timer className="h-4 w-4" /> },
   ];
 
   return (
@@ -68,7 +68,7 @@ export const PracticeLayout: React.FC<PracticeLayoutProps> = ({
         </div>
 
         <span className="hidden px-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400 md:inline">
-          PHÂN KHU 2 · ÔN TẬP &amp; LUYỆN THI
+          PHÂN KHU 2 · ÔN TẬP &amp; LUYỆN THI TỰ LUẬN
         </span>
       </div>
 
@@ -78,13 +78,13 @@ export const PracticeLayout: React.FC<PracticeLayoutProps> = ({
           <div className="rounded-3xl border border-emerald-200 bg-gradient-to-r from-emerald-600 to-teal-600 p-7 text-white shadow-sm dark:border-emerald-900">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold">
               <ClipboardCheck className="h-3.5 w-3.5" />
-              KHU VỰC THỰC HÀNH CHỦ ĐỘNG
+              KHU VỰC ÔN TẬP &amp; LUYỆN THI TỰ LUẬN
             </div>
             <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">
-              Chọn Chế Độ Ôn Tập &amp; Luyện Đề
+              Chọn Chế Độ Ôn Tập &amp; Luyện Đề Tự Luận
             </h1>
-            <p className="mt-1 max-w-2xl text-sm text-emerald-50">
-              Tách biệt hoàn toàn khỏi trang đọc lý thuyết — chọn đúng kỹ năng bạn muốn luyện: thuộc khái niệm, phản xạ trắc nghiệm, tính toán bài tập DSS, bắt lỗi vẽ DFD hay thi thử bấm giờ.
+            <p className="mt-1 max-w-3xl text-sm text-emerald-50">
+              Thiết kế riêng cho hình thức thi tự luận: luyện nhớ dàn ý bằng Flashcards, luyện viết Tự luận chấm ý chuẩn đáp án, tính toán bài tập DSS, bắt lỗi vẽ DFD và thi thử tự luận bấm giờ.
             </p>
           </div>
 
@@ -92,25 +92,25 @@ export const PracticeLayout: React.FC<PracticeLayoutProps> = ({
             {[
               {
                 id: 'flashcards' as const,
-                title: '1. Flashcards Ghi Nhớ',
+                title: '1. Flashcards Ghi Nhớ Ý Chính',
                 badge: `${masteredCards}/${FLASHCARDS_DATA.length} đã thuộc`,
-                desc: 'Lật thẻ theo từng Chương 1–6 hoặc trộn tất cả, lọc riêng thẻ chưa nhớ, hỗ trợ phím Space.',
+                desc: 'Lật thẻ nhanh các khái niệm, số lượng thành phần & công thức theo Chương 1–6, hỗ trợ phím Space.',
                 icon: <Layers className="h-6 w-6 text-emerald-600" />,
                 color: 'hover:border-emerald-400',
               },
               {
-                id: 'quiz' as const,
-                title: '2. Trắc Nghiệm Lý Thuyết',
-                badge: `${QUIZ_QUESTIONS.length} câu · ${state.wrongQuizIds.length} câu sai`,
-                desc: 'Luyện theo từng chương, trộn tổng hợp hoặc ôn riêng Sổ câu sai. Có link mở lại đúng mục lý thuyết.',
-                icon: <CheckCircle2 className="h-6 w-6 text-teal-600" />,
+                id: 'essay' as const,
+                title: '2. Luyện Tự Luận Lý Thuyết',
+                badge: `${state.essayMasteredIds.length}/${ESSAY_QUESTIONS.length} thuộc · ${state.essayReviewIds.length} ôn lại`,
+                desc: 'Tự gõ câu trả lời (hoặc viết nháp giấy), hệ thống tự quét từ khóa trọng tâm và chấm theo checklist đáp án chuẩn.',
+                icon: <FileEdit className="h-6 w-6 text-teal-600" />,
                 color: 'hover:border-teal-400',
               },
               {
                 id: 'dss' as const,
                 title: '3. Phòng Luyện Tính Toán DSS',
                 badge: 'MaxEMV · MinEOL · EVPI · MFEP',
-                desc: 'Tự điền bảng tính chấm từng ô cho Bài 1, 2, 3, sinh đề ngẫu nhiên không giới hạn & công cụ dò đáp án Solver.',
+                desc: 'Tự điền bảng tính chấm từng ô cho Bài 1, 2, 3, sinh đề ngẫu nhiên không giới hạn kèm lời giải chuẩn 6 bước.',
                 icon: <Calculator className="h-6 w-6 text-indigo-600" />,
                 color: 'hover:border-indigo-400',
               },
@@ -124,9 +124,9 @@ export const PracticeLayout: React.FC<PracticeLayoutProps> = ({
               },
               {
                 id: 'mock' as const,
-                title: '5. Thi Thử Bấm Giờ (Thang 10)',
-                badge: state.mockHistory.length > 0 ? `${state.mockHistory.length} lần thi` : '30 / 45 / 60 phút',
-                desc: 'Đề tổng hợp 18 câu trắc nghiệm + 1 bài DSS ngẫu nhiên + 2 câu DFD, chấm thang 10 và chỉ ra chương yếu.',
+                title: '5. Thi Thử Tự Luận Bấm Giờ',
+                badge: state.mockHistory.length > 0 ? `${state.mockHistory.length} lần thi` : '45 / 60 / 90 phút',
+                desc: 'Đề thi tự luận thang 10: 3 câu Tự luận lý thuyết (5đ) + 1 bài DSS ngẫu nhiên (3đ) + 2 câu tự luận DFD (2đ).',
                 icon: <Timer className="h-6 w-6 text-rose-600" />,
                 color: 'hover:border-rose-400',
               },
@@ -164,9 +164,9 @@ export const PracticeLayout: React.FC<PracticeLayoutProps> = ({
 
       {subView === 'flashcards' && <FlashcardPage />}
 
-      {subView === 'quiz' && (
-        <QuizPage
-          initialChapter={initialQuizChapter}
+      {subView === 'essay' && (
+        <EssayPage
+          initialChapter={initialEssayChapter}
           onJumpToTheorySection={onJumpToTheorySection}
         />
       )}

@@ -12,14 +12,14 @@
 
 ### 2. Phân khu Ôn Tập & Luyện Thi
 - **Flashcards (47 thẻ)**: Lọc theo chương, lọc thẻ chưa thuộc, trộn thẻ, lật bằng phím `Space`.
-- **Trắc nghiệm Lý thuyết (64 câu)**: Luyện theo chương/tổng hợp, tự lưu Sổ câu từng sai, có giải thích và link nhảy thẳng về mục lý thuyết liên quan.
+- **Luyện Tự Luận Lý Thuyết (25 câu trọng tâm Ch.1–6)**: Tự gõ câu trả lời (hoặc viết giấy), hệ thống tự quét từ khóa trọng tâm, hiện đáp án gạch đầu dòng chuẩn chấm thi & checklist tự chấm ý, lưu Sổ câu cần ôn lại.
 - **Phòng luyện tính toán DSS tương tác**:
   - Điều kiện Rủi ro (`MaxEMV`, `OLij`, `MinEOL`, `EVWPI`, `EVPI`, quyết định mua thông tin).
   - Mô hình Nhiều yếu tố (`MFEP`: `FWi`, `FEij`, `TWE`).
   - 5 tiêu chuẩn Điều kiện Không chắc chắn (`Maximax`, `Maximin`, `Đồng đều ngẫu nhiên`, `Hurwicz`, `Minimax tiếc nuối`).
   - Sinh đề ngẫu nhiên không giới hạn kèm lời giải 6 bước tự động + **Solver** tự nhập đề để dò đáp án.
 - **Luyện Bắt lỗi & Nháp DFD**: Bấm trực tiếp tìm lỗi vi phạm Luật vàng trên SVG và luyện bước nháp phân loại/bảo toàn luồng.
-- **Thi thử bấm giờ thang điểm 10**: 30/45/60 phút gồm 18 câu trắc nghiệm + 1 bài DSS ngẫu nhiên + 2 câu DFD, thống kê chương yếu.
+- **Thi thử tự luận bấm giờ thang điểm 10**: 45/60/90 phút gồm 3 câu Tự luận lý thuyết (5đ) + 1 bài DSS ngẫu nhiên (3đ) + 2 câu tự luận DFD (2đ).
 
 ## Cài đặt & Chạy Local
 
